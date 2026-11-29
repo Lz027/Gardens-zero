@@ -29,7 +29,7 @@ The two modes are part of the same workspace rather than separate products. Note
 | **Widgets** | Calendar, clock, upcoming agenda, and shortcuts widgets that can be positioned on the desk. |
 | **Themes** | Light and dark themes, appearance preferences, and selectable desktop wallpapers. |
 | **Settings** | Profile information and pillar management. |
-| **Authentication** | Email/password registration and sign-in, plus Google OAuth through Supabase. Authenticated workspace routes are protected by a route guard. |
+| **Authentication** | Email/password registration and sign-in, password recovery, plus Google OAuth through Supabase. Authenticated workspace routes are protected by a route guard. |
 
 The interface supports responsive layouts, light and dark themes, installable PWA metadata, persistent browser preferences, keyboard-friendly controls, and a focused visual language built from soft surfaces, subtle borders, and restrained motion.
 
@@ -52,11 +52,12 @@ Gardens Zero is a full-stack React application built with TanStack Start. File-b
 
 ## Local development
 
-Bun is the preferred package manager for this repository. Create a local, untracked `.env` with your Supabase project's `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` values before using authenticated features. If server-side admin operations require `SUPABASE_SERVICE_ROLE_KEY`, keep it server-only: it bypasses row-level security and must never be exposed through a `VITE_` variable. Do not commit `.env` files.
+Bun is the preferred package manager for this repository. Copy `.env.example` to a local, untracked `.env.local` and set your Supabase project's `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` values before using authenticated features. If server-side admin operations require `SUPABASE_SERVICE_ROLE_KEY`, keep it server-only: it bypasses row-level security and must never be exposed through a `VITE_` variable. Do not commit `.env` files.
 
 ```bash
 git clone https://github.com/Lz027/Gardens-zero.git
 cd Gardens-zero
+cp .env.example .env.local
 bun install
 bun run dev
 ```
@@ -74,13 +75,15 @@ src/
   lib/                       Queries, auth helpers, theme, wallpaper, and utilities
   assets/                    Product and brand assets
   styles.css                Global theme tokens and application styles
+supabase/
+  config.toml                Supabase CLI project configuration
+  migrations/                Ordered schema, feature, and security migrations
+  gardens-zero-schema.sql    Core schema reference for manual inspection
 public/
   manifest.webmanifest       PWA metadata
   favicon.png                Browser favicon
   apple-touch-icon.png       Mobile home-screen icon
 ```
-
-The expected `supabase/` directory is not present in this checkout; the schema path is noted in the Database section below.
 
 ## Application routes
 
@@ -91,13 +94,17 @@ The expected `supabase/` directory is not present in this checkout; the schema p
 | `/home` | Authenticated desk and chat workspace. |
 | `/calendar` | Authenticated monthly calendar and event management. |
 | `/pillars/:pillar` | A single authenticated pillar and its entries. |
+| `/dashboard` | Authenticated opportunity and application overview. |
+| `/opportunities` | Browse opportunities and manage saved items and applications. |
 | `/settings` | Authenticated profile, appearance, wallpaper, and pillar settings. |
 
 The route tree is generated from the files in `src/routes`. The generated route manifest should not be edited manually.
 
 ## Database
 
-The requested schema path is `supabase/gardens-zero-schema.sql`, but that file and its directory are absent from this checkout. Git history shows the directory was removed in commit `a2a88d2`; I have left it untouched. The intended data model scopes workspace records per user through row-level security, so authenticated users can access only their own records, but the policies cannot be verified without the missing SQL file.
+The complete database setup is defined by the timestamped migrations in `supabase/migrations/`. For a fresh local Supabase stack, apply the chain with `supabase db reset`; for a linked remote project, review the migrations and then use `supabase db push`. The `supabase/gardens-zero-schema.sql` file is a useful core-schema reference, but it is not a replacement for the full migration chain: later migrations add chat and opportunity tables and convert pillar fields to text so custom pillar slugs are supported.
+
+Workspace records are protected by row-level security and scoped to the authenticated user. Opportunity listings are readable when active; saved opportunities and applications are user-scoped. The opportunity migration seeds three clearly identified example listings with placeholder URLs; replace these with real data before production use.
 
 | Data | Responsibility |
 | --- | --- |
@@ -106,6 +113,7 @@ The requested schema path is `supabase/gardens-zero-schema.sql`, but that file a
 | `notes` and `note_folders` | Note content, spatial position, size, open/minimized state, and soft deletion. |
 | `threads` and `messages` | Saved chat conversations and message history. |
 | `events` | Calendar events and dates. |
+| `opportunities`, `saved_opportunities`, and `applications` | Opportunity catalog, user saves, and application tracking. |
 | `apps`, `recents`, `notifications`, and `settings` | Dock links, recent activity, alerts, and workspace preferences. |
 
 Theme and selected workspace preferences also use browser persistence so the interface remains consistent between visits.

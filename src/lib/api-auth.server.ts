@@ -2,7 +2,6 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/backend-config";
 
-
 /**
  * Builds a Supabase client that acts as the caller of an HTTP route,
  * using the bearer token on the incoming request. RLS applies as that user.
@@ -17,7 +16,6 @@ export async function getRequestUser(
   const url = SUPABASE_URL;
   const key = SUPABASE_PUBLISHABLE_KEY;
   if (!url || !key) return null;
-
 
   const supabase = createClient<Database>(url, key, {
     auth: { persistSession: false, autoRefreshToken: false },

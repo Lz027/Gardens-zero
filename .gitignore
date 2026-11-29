@@ -8,6 +8,9 @@ pnpm-debug.log*
 lerna-debug.log*
 
 node_modules
+.env
+.env.*
+!.env.example
 dist
 dist-ssr
 .output
@@ -15,10 +18,6 @@ dist-ssr
 .tanstack/**
 .nitro
 *.local
-
-# Local environment files and credentials
-.env
-.env.*
 
 # Wrangler / Cloudflare
 .wrangler/

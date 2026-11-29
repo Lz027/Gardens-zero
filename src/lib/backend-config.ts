@@ -12,6 +12,7 @@ const env = import.meta.env as Record<string, string | undefined>;
 
 export const SUPABASE_URL = env["VITE_SUPABASE_URL"] || "https://yotwfwyvovgjvleqllqb.supabase.co";
 
-export const SUPABASE_PUBLISHABLE_KEY = env["VITE_SUPABASE_PUBLISHABLE_KEY"];
+export const SUPABASE_PUBLISHABLE_KEY =
+  env["VITE_SUPABASE_ANON_KEY"] || env["VITE_SUPABASE_PUBLISHABLE_KEY"];
 
 export const SUPABASE_PROJECT_ID = env["VITE_SUPABASE_PROJECT_ID"] || "yotwfwyvovgjvleqllqb";
